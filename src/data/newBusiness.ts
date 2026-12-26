@@ -1,0 +1,38 @@
+import type { NewBusinessOpportunity } from '../types/models'
+
+export const demoNewBusinessOpportunities: NewBusinessOpportunity[] = [
+  {
+    id: 'new-business-pamoja-textiles',
+    organizationId: 'northstar',
+    businessName: 'Pamoja Textiles',
+    sector: 'Manufacturing',
+    location: 'Nairobi, Kenya',
+    contactName: 'Njeri Kamau',
+    email: 'njeri@pamoja-textiles.example',
+    phone: '+254 700 456 123',
+    assistanceNeeded: 'Prepare for lender engagement and structure a growth-finance request.',
+    estimatedFundingAmount: 4200000,
+    stage: 'Qualified',
+    source: 'Professional referral',
+    notes: 'Interested in support with financial records and lender introductions.',
+    createdAt: '2026-12-10T09:00:00.000Z',
+    updatedAt: '2026-12-12T09:00:00.000Z',
+  },
+  {
+    id: 'new-business-tawi-solar',
+    organizationId: 'northstar',
+    businessName: 'Tawi Solar Services',
+    sector: 'Renewable energy',
+    location: 'Kisumu, Kenya',
+    contactName: 'Peter Odhiambo',
+    email: 'peter@tawi-solar.example',
+    phone: '+254 711 654 321',
+    assistanceNeeded: 'Explore financing options and improve investment readiness.',
+    estimatedFundingAmount: 8000000,
+    stage: 'New enquiry',
+    source: 'Website enquiry',
+    notes: '',
+    createdAt: '2026-12-14T09:00:00.000Z',
+    updatedAt: '2026-12-14T09:00:00.000Z',
+  },
+]
