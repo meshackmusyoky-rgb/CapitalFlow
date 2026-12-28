@@ -1,7 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from './App'
 import { ClientProvider } from './context/ClientProvider'
 import { AssessmentProvider } from './context/AssessmentProvider'
@@ -29,7 +29,7 @@ import type { Client, FundingPipelineRecord } from './types/models'
 function renderApp(initialEntry = '/overview') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <DemoSessionProvider>
+      <DemoSessionProvider initialAuthenticated>
         <ClientProvider>
           <InvoiceProvider>
             <EngagementProvider>
@@ -121,7 +121,10 @@ describe('workspace insights', () => {
     expect(formatCompactCurrency(18_400_000)).toBe('KES 18.4M')
     expect(formatCompactCurrency(250_000)).toBe('KES 250K')
     expect(greetingFor(8)).toBe('Good morning')
-    expect(greetingFor(13)).toBe('Good afternoon')
+    expect(greetingFor(11)).toBe('Good morning')
+    expect(greetingFor(12)).toBe('Good afternoon')
+    expect(greetingFor(15)).toBe('Good afternoon')
+    expect(greetingFor(16)).toBe('Good evening')
     expect(greetingFor(20)).toBe('Good evening')
   })
 
@@ -548,5 +551,69 @@ describe('reports sector chart', () => {
     const chart = screen.getByRole('img', { name: /Food processing|Agriculture|Dairy/i })
     expect(chart).toBeInTheDocument()
     expect(screen.getByText('clients')).toBeInTheDocument()
+  })
+})
+
+describe('time-aware greeting', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('changes by itself as the clock passes 4pm while the page stays open', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    vi.setSystemTime(new Date(2026, 11, 24, 15, 59, 50))
+    renderApp('/overview')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Good afternoon, Meshack' }),
+    ).toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(30_000)
+    })
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Good evening, Meshack' }),
+    ).toBeInTheDocument()
+  })
+
+  it('says good morning before noon and good afternoon at noon', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    vi.setSystemTime(new Date(2026, 11, 24, 9, 30, 0))
+    const first = renderApp('/overview')
+    expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Meshack' })).toBeInTheDocument()
+    first.unmount()
+    vi.setSystemTime(new Date(2026, 11, 24, 12, 0, 0))
+    renderApp('/overview')
+    expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Meshack' })).toBeInTheDocument()
+  })
+})
+
+describe('access control', () => {
+  it('only allows http(s) website links', async () => {
+    const { toSafeUrl } = await import('./utils/safeUrl')
+    expect(toSafeUrl('https://kcbgroup.com')).toBe('https://kcbgroup.com/')
+    expect(toSafeUrl('kcbgroup.com')).toBe('https://kcbgroup.com/')
+    expect(toSafeUrl('javascript:alert(1)')).toBeNull()
+    expect(toSafeUrl('  JaVaScRiPt:alert(1)')).toBeNull()
+    expect(toSafeUrl('data:text/html,<script>alert(1)</script>')).toBeNull()
+    expect(toSafeUrl('')).toBeNull()
+  })
+
+  it('sends a first-time visitor to the sign-in screen, not the dashboard', async () => {
+    const user = userEvent.setup()
+    window.sessionStorage.clear()
+    window.history.pushState({}, '', '/overview')
+    const { default: App } = await import('./App')
+    render(<App />)
+
+    expect(window.location.pathname).toBe('/signin')
+    expect(screen.queryByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening)/ })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /sign in|log in|continue/i }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Meshack$/ }),
+    ).toBeInTheDocument()
+    expect(window.sessionStorage.getItem('capitalflow.session.v1')).toBe('1')
+
+    await user.click(screen.getByRole('button', { name: 'Sign out demo session' }))
+    expect(window.location.pathname).toBe('/signin')
+    expect(window.sessionStorage.getItem('capitalflow.session.v1')).toBeNull()
   })
 })

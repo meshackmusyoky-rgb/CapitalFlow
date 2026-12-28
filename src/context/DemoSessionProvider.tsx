@@ -5,6 +5,7 @@ import {
 } from 'react'
 import { demoOrganizations, demoUser } from '../data/demo'
 import type { Organization } from '../types/models'
+import { writeSession } from '../utils/session'
 import {
   DemoSessionContext,
   type DemoSessionValue,
@@ -35,7 +36,7 @@ function readOrganizations(): Organization[] {
 
 export function DemoSessionProvider({
   children,
-  initialAuthenticated = true,
+  initialAuthenticated = false,
   initialOrganizationId = demoOrganizations[0].id,
 }: DemoSessionProviderProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(initialAuthenticated)
@@ -58,8 +59,14 @@ export function DemoSessionProvider({
       activeOrganization,
       organizations,
       user: demoUser,
-      signIn: () => setIsAuthenticated(true),
-      signOut: () => setIsAuthenticated(false),
+      signIn: () => {
+        writeSession(true)
+        setIsAuthenticated(true)
+      },
+      signOut: () => {
+        writeSession(false)
+        setIsAuthenticated(false)
+      },
       switchOrganization: (organizationId: string) => {
         if (
           organizations.some(

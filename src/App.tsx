@@ -33,6 +33,7 @@ import { ReportsAnalytics } from './components/reports/ReportsAnalytics'
 import { OrganisationSettingsRoute } from './components/settings/OrganisationSettings'
 import { InvoiceProvider } from './context/InvoiceProvider'
 import { InvoiceManagement } from './components/invoices/InvoiceManagement'
+import { readSession } from './utils/session'
 
 export function AppRoutes() {
   return (
@@ -77,7 +78,7 @@ export function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <DemoSessionProvider>
+      <DemoSessionProvider initialAuthenticated={readSession()}>
         <ClientProvider>
           <InvoiceProvider>
           <EngagementProvider>

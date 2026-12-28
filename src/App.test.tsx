@@ -21,7 +21,7 @@ import { InvoiceProvider } from './context/InvoiceProvider'
 function renderApp(initialEntry = '/overview') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <DemoSessionProvider>
+      <DemoSessionProvider initialAuthenticated>
         <ClientProvider>
           <InvoiceProvider>
             <EngagementProvider>

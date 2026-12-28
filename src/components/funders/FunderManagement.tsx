@@ -1,3 +1,4 @@
+import { toSafeUrl } from '../../utils/safeUrl'
 import { useSeededQuery } from '../../hooks/useSeededQuery'
 import { useMemo, useState } from 'react'
 import { useFunders } from '../../context/useFunders'
@@ -197,7 +198,7 @@ export function FunderManagement() {
                 <div><span>Contact</span><strong>{selectedFunder.contactPerson || 'Not provided'}</strong></div>
                 <div><span>Ticket size</span><strong>{formatCurrency(selectedFunder.minimumFunding)} – {formatCurrency(selectedFunder.maximumFunding)}</strong></div>
                 <div><span>Window</span><strong>{selectedFunder.applicationWindow}</strong></div>
-                <div><span>Website</span>{selectedFunder.website ? <a href={selectedFunder.website} target="_blank" rel="noreferrer">Official website</a> : <strong>Not provided</strong>}</div>
+                <div><span>Website</span>{toSafeUrl(selectedFunder.website) ? <a href={toSafeUrl(selectedFunder.website) ?? undefined} target="_blank" rel="noopener noreferrer">Official website</a> : <strong>{selectedFunder.website ? selectedFunder.website : 'Not provided'}</strong>}</div>
                 <div><span>Last verified</span><strong>{selectedFunder.lastVerified || 'Not recorded'}</strong></div>
               </div>
 
